@@ -32,6 +32,7 @@ import {
 type ActiveView = "review" | "history" | "settings";
 
 const LANGUAGE_STORAGE_KEY = "novacode-ai-default-language";
+const MAX_CODE_LENGTH = 20000;
 
 const SUPPORTED_LANGUAGES: Language[] = [
   "python",
@@ -100,11 +101,16 @@ export default function Home() {
 
   async function handleReview() {
     if (!code.trim()) {
-      setError("Please enter some code before starting a review.");
-      return;
-    }
+    setError("Please enter some code before starting a review.");
+    return;
+  }
 
-    setIsReviewing(true);
+  if (code.length > MAX_CODE_LENGTH) {
+    setError("Code exceeds the maximum limit of 20,000 characters.");
+    return;
+  }
+
+  setIsReviewing(true);
     setError("");
     setReview(null);
 

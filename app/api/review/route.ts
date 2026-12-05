@@ -14,18 +14,28 @@ const SUPPORTED_LANGUAGES = [
 
 export async function POST(request: NextRequest) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    // Parse and validate the request body
+    let body;
 
-    if (!apiKey) {
+    try {
+      body = await request.json();
+    } catch {
       return NextResponse.json(
-        { error: "Gemini API key is not configured on the server." },
-        { status: 500 }
+        { error: "Invalid request. Please provide valid JSON." },
+        { status: 400 }
       );
     }
 
-    const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
+
     const { code, language } = body;
 
+    // Validate code input
     if (typeof code !== "string" || !code.trim()) {
       return NextResponse.json(
         { error: "Please provide code to review." },
@@ -33,17 +43,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate code length
     if (code.length > MAX_CODE_LENGTH) {
       return NextResponse.json(
-        { error: "Code is too long. Maximum allowed length is 20,000 characters." },
+        {
+          error:
+            "Code is too long. Maximum allowed length is 20,000 characters.",
+        },
         { status: 413 }
       );
     }
 
-    if (!SUPPORTED_LANGUAGES.includes(language)) {
+    // Validate programming language
+    if (
+      typeof language !== "string" ||
+      !SUPPORTED_LANGUAGES.includes(language)
+    ) {
       return NextResponse.json(
         { error: "Unsupported programming language." },
         { status: 400 }
+      );
+    }
+
+    // Check server-side API key
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Gemini API key is not configured on the server." },
+        { status: 500 }
       );
     }
 
@@ -111,13 +139,19 @@ Rules:
 
     const review = JSON.parse(resultText);
 
-    return NextResponse.json({ success: true, review });
+    return NextResponse.json({
+      success: true,
+      review,
+    });
 
   } catch (error) {
     console.error("NovaCode AI review error:", error);
 
     return NextResponse.json(
-      { error: "Unable to review your code right now. Please try again." },
+      {
+        error:
+          "Unable to review your code right now. Please try again.",
+      },
       { status: 500 }
     );
   }
