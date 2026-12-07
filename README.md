@@ -14,6 +14,21 @@ Built with Next.js, TypeScript, and Google's Gemini API, NovaCode AI provides be
 
 ---
 
+## Application Screenshots
+
+### Main Dashboard
+![NovaCode AI Dashboard](screenshots/dashboard.png)
+
+### AI Code Review
+![NovaCode AI Code Review](screenshots/code-review.png)
+
+### Review History
+![NovaCode AI Review History](screenshots/review-history.png)
+
+### Application Settings
+![NovaCode AI Settings](screenshots/settings.png)
+
+
 ## Features
 
 ### AI-Powered Code Review
